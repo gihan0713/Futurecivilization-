@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutureCiv — Build Tomorrow's World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@300;400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020b18;
+    --panel: #071828;
+    --accent1: #00f5c8;
+    --accent2: #00aaff;
+    --accent3: #ff6b35;
+    --accent4: #a259ff;
+    --text: #e8f4fd;
+    --muted: #7ba3be;
+    --border: rgba(0,245,200,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; overflow-x:hidden; }
+
+  /* STARFIELD */
+  #stars { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  .star { position:absolute; background:#fff; border-radius:50%; animation:twinkle var(--d,3s) ease-in-out infinite alternate; animation-delay:var(--dl,0s); }
+  @keyframes twinkle { from{opacity:.12;transform:scale(1)} to{opacity:.9;transform:scale(1.5)} }
+
+  /* GRID */
+  body::before {
+    content:''; position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0;
+    background-image:linear-gradient(rgba(0,245,200,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,200,.025) 1px,transparent 1px);
+    background-size:60px 60px;
+  }
+
+  /* SCANLINE */
+  .scanline { position:fixed; top:0; left:0; width:100%; height:3px; pointer-events:none; z-index:200;
+    background:linear-gradient(to right,transparent,rgba(0,245,200,.22),transparent);
+    animation:scan 12s linear infinite; }
+  @keyframes scan { from{top:-3px} to{top:100vh} }
+
+  /* FLOATING ORBS */
+  .orb { position:fixed; border-radius:50%; pointer-events:none; z-index:0; opacity:.055;
+    animation:orb-float var(--od,12s) ease-in-out infinite alternate; }
+  @keyframes orb-float { from{transform:translate(0,0)} to{transform:translate(var(--ox,30px),var(--oy,-40px))} }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1rem 2rem; backdrop-filter:blur(20px);
+    background:rgba(2,11,24,.88); border-bottom:1px solid var(--border);
+    animation:slideDown .6s ease both; }
+  @keyframes slideDown { from{transform:translateY(-100%);opacity:0} to{transform:translateY(0);opacity:1} }
+  .logo { font-family:'Orbitron',monospace; font-weight:900; font-size:1.2rem;
+    color:var(--accent1); text-shadow:0 0 20px var(--accent1); letter-spacing:2px; text-decoration:none; }
+  .logo span { color:var(--accent2); }
+  nav ul { display:flex; gap:2rem; list-style:none; }
+  nav a { color:var(--muted); text-decoration:none; font-size:.78rem; letter-spacing:1px;
+    text-transform:uppercase; font-family:'Space Mono',monospace; transition:color .25s,text-shadow .25s; }
+  nav a:hover { color:var(--accent1); text-shadow:0 0 10px var(--accent1); }
+  .nav-cta { background:var(--accent1)!important; color:var(--bg)!important; padding:.45rem 1.2rem;
+    font-weight:700; clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%); }
+  .nav-cta:hover { background:#e0fff8!important; text-shadow:none!important; }
+  .hamburger { display:none; cursor:pointer; flex-direction:column; gap:5px; background:none; border:none; padding:4px; }
+  .hamburger span { width:24px; height:2px; background:var(--accent1); display:block; transition:.3s; }
+
+  /* HERO */
+  .hero { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:8rem 2rem 5rem; }
+  .hero-badge { font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:3px;
+    color:var(--accent1); border:1px solid var(--accent1); padding:.4rem 1.1rem;
+    margin-bottom:2rem; text-transform:uppercase;
+    animation:badge-in .8s .2s ease both, pulse-border 3s 1.2s ease-in-out infinite; }
+  @keyframes badge-in { from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse-border { 0%,100%{box-shadow:0 0 8px rgba(0,245,200,.25)} 50%{box-shadow:0 0 24px rgba(0,245,200,.6)} }
+  .hero h1 { font-family:'Orbitron',monospace; font-weight:900; font-size:clamp(2.4rem,7vw,5.8rem); line-height:1.06;
+    margin-bottom:1.5rem;
+    background:linear-gradient(135deg,#fff 0%,var(--accent1) 55%,var(--accent2) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    animation:h1-in .9s .4s ease both, hero-glow 4s 1.5s ease-in-out infinite; }
+  @keyframes h1-in { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes hero-glow { 0%,100%{filter:drop-shadow(0 0 15px rgba(0,245,200,.3))} 50%{filter:drop-shadow(0 0 42px rgba(0,245,200,.7))} }
+  .hero-sub { font-size:clamp(.95rem,2.2vw,1.2rem); color:var(--muted); max-width:580px;
+    line-height:1.75; margin-bottom:3rem; animation:sub-in .9s .6s ease both; }
+  @keyframes sub-in { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .hero-sub strong { color:var(--accent1); }
+  .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; animation:btns-in .9s .8s ease both; }
+  @keyframes btns-in { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+  /* BUTTONS */
+  .btn-primary { background:var(--accent1); color:var(--bg); padding:.9rem 2.4rem;
+    font-family:'Orbitron',monospace; font-weight:700; font-size:.78rem; letter-spacing:2px;
+    text-transform:uppercase; text-decoration:none; border:none; cursor:pointer;
+    clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+    transition:background .25s,transform .25s;
+    box-shadow:0 0 20px rgba(0,245,200,.35); animation:btn-glow 2.5s 1.5s ease-in-out infinite; }
+  @keyframes btn-glow { 0%,100%{box-shadow:0 0 18px rgba(0,245,200,.35)} 50%{box-shadow:0 0 40px rgba(0,245,200,.7)} }
+  .btn-primary:hover { background:#e0fff8; transform:translateY(-3px); }
+  .btn-secondary { border:1px solid var(--accent1); color:var(--accent1); padding:.9rem 2.4rem;
+    font-family:'Orbitron',monospace; font-weight:700; font-size:.78rem; letter-spacing:2px;
+    text-transform:uppercase; text-decoration:none; background:transparent; cursor:pointer;
+    clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%); transition:background .25s,transform .25s; }
+  .btn-secondary:hover { background:rgba(0,245,200,.1); transform:translateY(-3px); }
+
+  /* STATS */
+  .stats { position:relative; z-index:1; display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:1px; background:var(--border);
+    border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .stat { background:var(--bg); padding:2.5rem 1.5rem; text-align:center; }
+  .stat-num { font-family:'Orbitron',monospace; font-size:2.2rem; font-weight:900;
+    color:var(--accent1); text-shadow:0 0 25px rgba(0,245,200,.4); }
+  .stat-label { font-size:.7rem; color:var(--muted); letter-spacing:1px; text-transform:uppercase;
+    margin-top:.3rem; font-family:'Space Mono',monospace; }
+
+  /* SECTION */
+  section { position:relative; z-index:1; padding:5rem 2rem; max-width:1300px; margin:0 auto; }
+  .section-tag { font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:4px;
+    color:var(--accent1); text-transform:uppercase; margin-bottom:.8rem;
+    display:flex; align-items:center; gap:.8rem; }
+  .section-tag::before { content:''; width:28px; height:1px; background:var(--accent1); }
+  .section-title { font-family:'Orbitron',monospace; font-size:clamp(1.5rem,4vw,2.8rem);
+    font-weight:700; margin-bottom:.9rem; line-height:1.2; }
+  .section-desc { color:var(--muted); max-width:580px; line-height:1.8; margin-bottom:3rem; font-size:.92rem; }
+
+  /* PILLARS */
+  .pillars { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:1.4rem; }
+  .pillar-card { background:var(--panel); border:1px solid var(--border);
+    padding:1.8rem; position:relative; overflow:hidden; cursor:default;
+    transition:transform .35s, border-color .35s, box-shadow .35s;
+    animation:card-up .55s ease both; }
+  .pillar-card:nth-child(1){animation-delay:.04s} .pillar-card:nth-child(2){animation-delay:.08s}
+  .pillar-card:nth-child(3){animation-delay:.12s} .pillar-card:nth-child(4){animation-delay:.16s}
+  .pillar-card:nth-child(5){animation-delay:.20s} .pillar-card:nth-child(6){animation-delay:.24s}
+  .pillar-card:nth-child(7){animation-delay:.28s} .pillar-card:nth-child(8){animation-delay:.32s}
+  .pillar-card:nth-child(9){animation-delay:.36s} .pillar-card:nth-child(10){animation-delay:.40s}
+  .pillar-card:nth-child(11){animation-delay:.44s} .pillar-card:nth-child(12){animation-delay:.48s}
+  @keyframes card-up { from{opacity:.5;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .pillar-card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%;
+    background:var(--card-accent,var(--accent1)); transition:width .3s; }
+  .pillar-card:hover { transform:translateY(-6px); border-color:var(--card-accent,var(--accent1));
+    box-shadow:0 18px 50px rgba(0,0,0,.5); }
+  .pillar-card:hover::before { width:5px; }
+  .pillar-icon { font-size:2.2rem; margin-bottom:1rem; }
+  .pillar-title { font-family:'Orbitron',monospace; font-size:.9rem; font-weight:700;
+    margin-bottom:.7rem; color:var(--card-accent,var(--accent1)); }
+  .pillar-desc { color:var(--muted); font-size:.82rem; line-height:1.7; }
+  .pillar-tags { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:1.1rem; }
+  .tag { font-family:'Space Mono',monospace; font-size:.58rem; padding:.2rem .55rem;
+    border:1px solid var(--card-accent,var(--accent1)); color:var(--card-accent,var(--accent1));
+    opacity:.65; letter-spacing:.8px; text-transform:uppercase; }
+
+  /* DOMAINS */
+  .domains-hex { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; }
+  .hex-item { background:var(--panel); border:1px solid var(--border); padding:1.4rem 1.8rem;
+    text-align:center; min-width:130px;
+    clip-path:polygon(10% 0%,90% 0%,100% 50%,90% 100%,10% 100%,0% 50%);
+    transition:background .3s,border-color .3s,transform .3s; cursor:default; }
+  .hex-item:hover { background:rgba(0,245,200,.07); border-color:var(--accent1); transform:scale(1.06); }
+  .hex-emoji { font-size:1.7rem; }
+  .hex-label { font-family:'Space Mono',monospace; font-size:.58rem; color:var(--muted);
+    letter-spacing:.5px; margin-top:.45rem; text-transform:uppercase; }
+
+  /* FILTER */
+  .filter-tabs { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:2.5rem; }
+  .filter-tab { padding:.45rem 1.1rem; font-family:'Space Mono',monospace; font-size:.68rem;
+    letter-spacing:.8px; text-transform:uppercase; border:1px solid var(--border);
+    background:transparent; color:var(--muted); cursor:pointer; transition:all .25s; }
+  .filter-tab:hover,.filter-tab.active { border-color:var(--accent1); color:var(--accent1); background:rgba(0,245,200,.07); }
+
+  /* RESOURCE CARDS */
+  .resources-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:1.4rem; }
+  .resource-card { background:var(--panel); border:1px solid var(--border);
+    padding:1.7rem; display:flex; flex-direction:column; gap:.9rem;
+    transition:border-color .3s,transform .3s,box-shadow .3s; }
+  .resource-card:hover { border-color:rgba(0,245,200,.4); transform:translateY(-4px); box-shadow:0 14px 40px rgba(0,0,0,.45); }
+  .resource-header { display:flex; align-items:center; gap:1rem; }
+  .resource-logo { width:46px; height:46px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+  .resource-name { font-family:'Orbitron',monospace; font-size:.88rem; font-weight:700; color:var(--text); }
+  .resource-type { font-family:'Space Mono',monospace; font-size:.58rem; color:var(--accent1); letter-spacing:1px; text-transform:uppercase; margin-top:2px; }
+  .free-badge { font-family:'Space Mono',monospace; font-size:.52rem; background:rgba(0,245,200,.12);
+    color:var(--accent1); border:1px solid var(--accent1); padding:.15rem .5rem;
+    letter-spacing:1px; margin-left:auto; white-space:nowrap; flex-shrink:0; }
+  .resource-desc { color:var(--muted); font-size:.82rem; line-height:1.65; }
+  .resource-cats { display:flex; flex-wrap:wrap; gap:.35rem; }
+  .cat-badge { font-size:.62rem; padding:.22rem .65rem; border-radius:100px; font-family:'Space Mono',monospace; }
+  .resource-link { display:inline-flex; align-items:center; gap:.45rem; color:var(--accent1);
+    text-decoration:none; font-family:'Space Mono',monospace; font-size:.72rem;
+    letter-spacing:1px; text-transform:uppercase; margin-top:auto;
+    border-bottom:1px solid transparent; width:fit-content; transition:gap .25s,border-color .25s,color .25s; }
+  .resource-link:hover { border-color:var(--accent1); gap:.75rem; color:#fff; }
+
+  /* ROADMAP */
+  .roadmap { position:relative; }
+  .roadmap::before { content:''; position:absolute; left:22px; top:0; bottom:0; width:1px;
+    background:linear-gradient(to bottom,var(--accent1),var(--accent4),transparent); }
+  .road-item { padding:0 0 3rem 5rem; position:relative; }
+  .road-dot { position:absolute; left:14px; top:5px; width:18px; height:18px; border-radius:50%;
+    border:2px solid var(--accent1); background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    animation:dot-pulse 2.5s ease-in-out infinite; }
+  @keyframes dot-pulse {
+    0%,100%{box-shadow:0 0 10px var(--accent1)}
+    50%{box-shadow:0 0 22px var(--accent1),0 0 40px rgba(0,245,200,.3)} }
+  .road-dot::after { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent1); }
+  .road-phase { font-family:'Space Mono',monospace; font-size:.62rem; color:var(--accent1); letter-spacing:2px; text-transform:uppercase; margin-bottom:.35rem; }
+  .road-title { font-family:'Orbitron',monospace; font-size:1.05rem; font-weight:700; margin-bottom:.55rem; }
+  .road-desc { color:var(--muted); font-size:.84rem; line-height:1.75; max-width:580px; }
+  .road-skills { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:1rem; }
+  .skill-chip { background:rgba(162,89,255,.1); border:1px solid rgba(162,89,255,.3);
+    color:var(--accent4); font-family:'Space Mono',monospace; font-size:.6rem; padding:.22rem .65rem; }
+
+  /* CTA */
+  .cta-section { position:relative; z-index:1; padding:6rem 2rem; text-align:center;
+    background:linear-gradient(135deg,rgba(0,245,200,.04) 0%,rgba(0,170,255,.04) 100%);
+    border-top:1px solid var(--border); border-bottom:1px solid var(--border); overflow:hidden; }
+  .cta-glow { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:500px; height:500px; pointer-events:none;
+    background:radial-gradient(circle,rgba(0,245,200,.07) 0%,transparent 70%);
+    animation:cta-breathe 4s ease-in-out infinite; }
+  @keyframes cta-breathe { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.7} 50%{transform:translate(-50%,-50%) scale(1.15);opacity:1} }
+  .cta-section h2 { font-family:'Orbitron',monospace; font-size:clamp(1.7rem,5vw,3.2rem); font-weight:900; margin-bottom:1.4rem; position:relative; }
+  .cta-section p { color:var(--muted); max-width:480px; margin:0 auto 3rem; line-height:1.8; position:relative; font-size:.95rem; }
+
+  /* FOOTER */
+  footer { position:relative; z-index:1; padding:3rem 2rem; border-top:1px solid var(--border);
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:2rem; max-width:1300px; margin:0 auto; }
+  .footer-tagline { color:var(--muted); font-size:.8rem; margin-top:.6rem; line-height:1.65; }
+  footer h4 { font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:2px; text-transform:uppercase; color:var(--accent1); margin-bottom:1rem; }
+  footer ul { list-style:none; display:flex; flex-direction:column; gap:.55rem; }
+  footer li a { color:var(--muted); text-decoration:none; font-size:.82rem; transition:color .25s; }
+  footer li a:hover { color:var(--accent1); }
+  .footer-bottom { position:relative; z-index:1; border-top:1px solid var(--border); padding:1.4rem 2rem; text-align:center; }
+  .footer-bottom p { font-family:'Space Mono',monospace; font-size:.62rem; color:var(--muted); letter-spacing:1px; }
+
+  /* MOBILE */
+  @media(max-width:768px){
+    nav ul { display:none; }
+    .hamburger { display:flex; }
+    nav ul.open { display:flex; flex-direction:column; position:absolute; top:100%; left:0; right:0;
+      background:rgba(2,11,24,.97); padding:2rem; border-bottom:1px solid var(--border); gap:1.2rem; }
+    footer { grid-template-columns:1fr; }
+    .roadmap::before { left:11px; }
+    .road-item { padding-left:3rem; }
+    .road-dot { left:3px; }
+    .hex-item { min-width:105px; padding:1.1rem 1.4rem; }
+    .pillars { grid-template-columns:1fr; }
+    .resources-grid { grid-template-columns:1fr; }
+    .section-desc { max-width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+<div id="stars"></div>
+<div class="orb" style="width:420px;height:420px;top:2%;left:-120px;background:var(--accent1);--od:15s;--oy:-60px;--ox:55px;"></div>
+<div class="orb" style="width:320px;height:320px;bottom:8%;right:-90px;background:var(--accent2);--od:11s;--oy:55px;--ox:-45px;"></div>
+<div class="orb" style="width:200px;height:200px;top:48%;left:62%;background:var(--accent4);--od:17s;--oy:-30px;--ox:20px;"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">FUTURE<span>CIV</span></a>
+  <ul id="navMenu">
+    <li><a href="#pillars">Pillars</a></li>
+    <li><a href="#learn">Learn Free</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#domains">Domains</a></li>
+    <li><a href="#learn" class="nav-cta">Start Learning</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">⚡ Building The Future Starts Now</div>
+  <h1>Skills For A<br>Sustainable<br>Civilization</h1>
+  <p class="hero-sub">Master the <strong>high-tech skills</strong> needed to build a safe, innovative, and sustainable future — with <strong>free learning resources</strong> for everyone on Earth.</p>
+  <div class="hero-btns">
+    <a href="#learn" class="btn-primary">Explore Free Resources</a>
+    <a href="#pillars" class="btn-secondary">View Pillars</a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-num" data-target="50" data-suffix="+">50+</div><div class="stat-label">Free Platforms</div></div>
+  <div class="stat"><div class="stat-num" data-target="12" data-suffix="">12</div><div class="stat-label">Civilization Pillars</div></div>
+  <div class="stat"><div class="stat-num" data-target="8" data-suffix="B+">8B+</div><div class="stat-label">People to Reach</div></div>
+  <div class="stat"><div class="stat-num" data-target="100" data-suffix="%">100%</div><div class="stat-label">Free to Access</div></div>
+</div>
+
+<!-- PILLARS -->
+<section id="pillars">
+  <div class="section-tag">Foundation</div>
+  <h2 class="section-title">12 Pillars of a<br>Future Civilization</h2>
+  <p class="section-desc">The core domains humanity must master to build a thriving, safe, and sustainable world for all people.</p>
+  <div class="pillars">
+    <div class="pillar-card" style="--card-accent:#00f5c8"><div class="pillar-icon">☀️</div><div class="pillar-title">Clean Energy</div><p class="pillar-desc">Solar, wind, fusion, and grid-scale storage to power civilization without destroying the planet.</p><div class="pillar-tags"><span class="tag">Solar</span><span class="tag">Wind</span><span class="tag">Fusion</span><span class="tag">Grid</span></div></div>
+    <div class="pillar-card" style="--card-accent:#00aaff"><div class="pillar-icon">🤖</div><div class="pillar-title">Ethical AI & Automation</div><p class="pillar-desc">Building intelligent systems that are aligned, safe, transparent, and serve all of humanity.</p><div class="pillar-tags"><span class="tag">ML</span><span class="tag">Safety</span><span class="tag">Alignment</span></div></div>
+    <div class="pillar-card" style="--card-accent:#a259ff"><div class="pillar-icon">🧬</div><div class="pillar-title">Biotech & Health</div><p class="pillar-desc">Gene therapy, synthetic biology, and global health systems to end disease and extend human life.</p><div class="pillar-tags"><span class="tag">Genomics</span><span class="tag">Vaccines</span><span class="tag">Longevity</span></div></div>
+    <div class="pillar-card" style="--card-accent:#ff6b35"><div class="pillar-icon">🌊</div><div class="pillar-title">Climate & Ecology</div><p class="pillar-desc">Carbon capture, ocean health, biodiversity, and planetary-scale restoration systems.</p><div class="pillar-tags"><span class="tag">Carbon</span><span class="tag">Oceans</span><span class="tag">Rewilding</span></div></div>
+    <div class="pillar-card" style="--card-accent:#00f5c8"><div class="pillar-icon">🛰️</div><div class="pillar-title">Space & Exploration</div><p class="pillar-desc">Multi-planetary civilizations, asteroid mining, orbital infrastructure, and deep space science.</p><div class="pillar-tags"><span class="tag">Rockets</span><span class="tag">Habitats</span><span class="tag">Mining</span></div></div>
+    <div class="pillar-card" style="--card-accent:#00aaff"><div class="pillar-icon">🏙️</div><div class="pillar-title">Smart Cities</div><p class="pillar-desc">Connected, resilient, and efficient urban systems that work for all people everywhere.</p><div class="pillar-tags"><span class="tag">IoT</span><span class="tag">Transit</span><span class="tag">Water</span></div></div>
+    <div class="pillar-card" style="--card-accent:#a259ff"><div class="pillar-icon">🔐</div><div class="pillar-title">Cybersecurity & Privacy</div><p class="pillar-desc">Protecting digital infrastructure, personal data, and democratic systems from threats.</p><div class="pillar-tags"><span class="tag">Crypto</span><span class="tag">ZeroTrust</span><span class="tag">Web3</span></div></div>
+    <div class="pillar-card" style="--card-accent:#ff6b35"><div class="pillar-icon">🌾</div><div class="pillar-title">Food & Agri-Tech</div><p class="pillar-desc">Vertical farming, lab-grown proteins, precision agriculture, and zero-waste food systems.</p><div class="pillar-tags"><span class="tag">Vertical</span><span class="tag">Cellular</span><span class="tag">Soil</span></div></div>
+    <div class="pillar-card" style="--card-accent:#00f5c8"><div class="pillar-icon">⚛️</div><div class="pillar-title">Advanced Manufacturing</div><p class="pillar-desc">3D printing, nanotechnology, robotics, and circular material systems at scale.</p><div class="pillar-tags"><span class="tag">Nanotech</span><span class="tag">Robotics</span><span class="tag">Circular</span></div></div>
+    <div class="pillar-card" style="--card-accent:#00aaff"><div class="pillar-icon">🏛️</div><div class="pillar-title">Governance & Democracy</div><p class="pillar-desc">Digital democracy, transparent institutions, and cooperative global problem-solving.</p><div class="pillar-tags"><span class="tag">DAOs</span><span class="tag">Policy</span><span class="tag">Justice</span></div></div>
+    <div class="pillar-card" style="--card-accent:#a259ff"><div class="pillar-icon">📡</div><div class="pillar-title">Global Connectivity</div><p class="pillar-desc">Universal internet access, satellite networks, and open communication for all 8 billion humans.</p><div class="pillar-tags"><span class="tag">Satellite</span><span class="tag">5G</span><span class="tag">Open Source</span></div></div>
+    <div class="pillar-card" style="--card-accent:#ff6b35"><div class="pillar-icon">🎓</div><div class="pillar-title">Universal Education</div><p class="pillar-desc">Free, world-class education accessible to every person on Earth, in every language.</p><div class="pillar-tags"><span class="tag">Open</span><span class="tag">AI Tutors</span><span class="tag">Multilingual</span></div></div>
+  </div>
+</section>
+
+<!-- DOMAINS -->
+<section id="domains" style="text-align:center">
+  <div class="section-tag" style="justify-content:center">Technology</div>
+  <h2 class="section-title">Core Tech Domains</h2>
+  <p class="section-desc" style="margin:0 auto 3rem">Every future builder needs fluency across these high-impact technology areas.</p>
+  <div class="domains-hex">
+    <div class="hex-item"><div class="hex-emoji">💻</div><div class="hex-label">Software Dev</div></div>
+    <div class="hex-item"><div class="hex-emoji">🧠</div><div class="hex-label">Machine Learning</div></div>
+    <div class="hex-item"><div class="hex-emoji">🔋</div><div class="hex-label">Energy Storage</div></div>
+    <div class="hex-item"><div class="hex-emoji">🛸</div><div class="hex-label">Aerospace Eng</div></div>
+    <div class="hex-item"><div class="hex-emoji">🧫</div><div class="hex-label">Synthetic Bio</div></div>
+    <div class="hex-item"><div class="hex-emoji">🌐</div><div class="hex-label">Web3 & Crypto</div></div>
+    <div class="hex-item"><div class="hex-emoji">📊</div><div class="hex-label">Data Science</div></div>
+    <div class="hex-item"><div class="hex-emoji">🤝</div><div class="hex-label">Systems Thinking</div></div>
+    <div class="hex-item"><div class="hex-emoji">🔬</div><div class="hex-label">Nanotechnology</div></div>
+    <div class="hex-item"><div class="hex-emoji">🌍</div><div class="hex-label">Climate Science</div></div>
+    <div class="hex-item"><div class="hex-emoji">⚙️</div><div class="hex-label">Robotics</div></div>
+    <div class="hex-item"><div class="hex-emoji">🔐</div><div class="hex-label">Cybersecurity</div></div>
+  </div>
+</section>
+
+<!-- FREE LEARNING -->
+<section id="learn">
+  <div class="section-tag">100% Free</div>
+  <h2 class="section-title">Free Learning<br>Platforms</h2>
+  <p class="section-desc">World-class education — no cost, no barriers. Every skill needed to build the future.</p>
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filterCards('all',this)">All</button>
+    <button class="filter-tab" onclick="filterCards('stem',this)">STEM & Science</button>
+    <button class="filter-tab" onclick="filterCards('code',this)">Coding & AI</button>
+    <button class="filter-tab" onclick="filterCards('sustainability',this)">Sustainability</button>
+    <button class="filter-tab" onclick="filterCards('design',this)">Design & Systems</button>
+    <button class="filter-tab" onclick="filterCards('skills',this)">Skills & Career</button>
+  </div>
+  <div class="resources-grid" id="resourcesGrid">
+
+    <div class="resource-card" data-cats="stem skills">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(20,130,255,.15)">📚</div>
+        <div><div class="resource-name">Khan Academy</div><div class="resource-type">Interactive Courses</div></div>
+        <span class="free-badge">FREE</span>
+      </div>
+      <p class="resource-desc">World-class math, science, computing, and humanities for all ages. STEM fundamentals essential to future-building.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(20,130,255,.12);color:#0af">Math</span>
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">Science</span>
+        <span class="cat-badge" style="background:rgba(162,89,255,.12);color:#a259ff">Computing</span>
+      </div>
+      <a href="https://www.khanacademy.org" target="_blank" rel="noopener noreferrer" class="resource-link">Open Khan Academy →</a>
+    </div>
+
+    <div class="resource-card" data-cats="stem code">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(162,89,255,.15)">🎓</div>
+        <div><div class="resource-name">MIT OpenCourseWare</div><div class="resource-type">University Lectures</div></div>
+        <span class="free-badge">FREE</span>
+      </div>
+      <p class="resource-desc">Actual MIT course materials — lectures, assignments, exams — from one of the world's top technical universities.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(162,89,255,.12);color:#a259ff">Engineering</span>
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">Physics</span>
+        <span class="cat-badge" style="background:rgba(20,130,255,.12);color:#0af">AI/ML</span>
+      </div>
+      <a href="https://ocw.mit.edu" target="_blank" rel="noopener noreferrer" class="resource-link">Open MIT OCW →</a>
+    </div>
+
+    <div class="resource-card" data-cats="code stem skills">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(0,245,200,.12)">🏆</div>
+        <div><div class="resource-name">Coursera (Audit)</div><div class="resource-type">University Courses</div></div>
+        <span class="free-badge">FREE AUDIT</span>
+      </div>
+      <p class="resource-desc">Audit thousands of courses from Stanford, Google, IBM free — without certificates. Deep AI, data science, and sustainability tracks.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">AI</span>
+        <span class="cat-badge" style="background:rgba(255,107,53,.12);color:#ff6b35">Climate</span>
+        <span class="cat-badge" style="background:rgba(20,130,255,.12);color:#0af">Data</span>
+      </div>
+      <a href="https://www.coursera.org" target="_blank" rel="noopener noreferrer" class="resource-link">Open Coursera →</a>
+    </div>
+
+    <div class="resource-card" data-cats="code">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(20,130,255,.15)">💻</div>
+        <div><div class="resource-name">freeCodeCamp</div><div class="resource-type">Coding Bootcamp</div></div>
+        <span class="free-badge">FREE</span>
+      </div>
+      <p class="resource-desc">Full-stack web development, data science, machine learning — entirely free with real projects and certifications.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(20,130,255,.12);color:#0af">Web Dev</span>
+        <span class="cat-badge" style="background:rgba(162,89,255,.12);color:#a259ff">Python</span>
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">ML</span>
+      </div>
+      <a href="https://www.freecodecamp.org" target="_blank" rel="noopener noreferrer" class="resource-link">Open freeCodeCamp →</a>
+    </div>
+
+    <div class="resource-card" data-cats="stem sustainability skills">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(255,107,53,.12)">🌐</div>
+        <div><div class="resource-name">edX</div><div class="resource-type">Open University</div></div>
+        <span class="free-badge">FREE AUDIT</span>
+      </div>
+      <p class="resource-desc">Harvard, Berkeley, and 300+ institutions offer auditable courses in energy, environment, AI, policy, and global health.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(255,107,53,.12);color:#ff6b35">Energy</span>
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">Health</span>
+        <span class="cat-badge" style="background:rgba(20,130,255,.12);color:#0af">Policy</span>
+      </div>
+      <a href="https://www.edx.org" target="_blank" rel="noopener noreferrer" class="resource-link">Open edX →</a>
+    </div>
+
+    <div class="resource-card" data-cats="code">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(0,245,200,.12)">🤖</div>
+        <div><div class="resource-name">fast.ai</div><div class="resource-type">Deep Learning Courses</div></div>
+        <span class="free-badge">FREE</span>
+      </div>
+      <p class="resource-desc">Practical deep learning for coders. Top-down approach to AI — build real models fast. Trusted by researchers worldwide.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">Deep Learning</span>
+        <span class="cat-badge" style="background:rgba(162,89,255,.12);color:#a259ff">PyTorch</span>
+      </div>
+      <a href="https://www.fast.ai" target="_blank" rel="noopener noreferrer" class="resource-link">Open fast.ai →</a>
+    </div>
+
+    <div class="resource-card" data-cats="stem sustainability">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(20,130,255,.15)">🛸</div>
+        <div><div class="resource-name">NASA Open Learning</div><div class="resource-type">Space & Earth Science</div></div>
+        <span class="free-badge">FREE</span>
+      </div>
+      <p class="resource-desc">Open datasets, tutorials, and educational content from NASA covering space, climate, Earth observation, and aerospace.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(20,130,255,.12);color:#0af">Space</span>
+        <span class="cat-badge" style="background:rgba(255,107,53,.12);color:#ff6b35">Climate Data</span>
+      </div>
+      <a href="https://www.nasa.gov/learning-resources" target="_blank" rel="noopener noreferrer" class="resource-link">Open NASA Learning →</a>
+    </div>
+
+    <div class="resource-card" data-cats="code skills">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(162,89,255,.12)">🔍</div>
+        <div><div class="resource-name">Google for Education</div><div class="resource-type">Digital Skills</div></div>
+        <span class="free-badge">FREE</span>
+      </div>
+      <p class="resource-desc">Google's free resources: AI essentials, data analytics, digital marketing, and Google Cloud foundations.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(162,89,255,.12);color:#a259ff">Cloud</span>
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">AI Basics</span>
+        <span class="cat-badge" style="background:rgba(20,130,255,.12);color:#0af">Digital</span>
+      </div>
+      <a href="https://grow.google" target="_blank" rel="noopener noreferrer" class="resource-link">Open Google Grow →</a>
+    </div>
+
+    <div class="resource-card" data-cats="code">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(0,245,200,.12)">⌨️</div>
+        <div><div class="resource-name">Codecademy</div><div class="resource-type">Interactive Coding</div></div>
+        <span class="free-badge">FREE TIER</span>
+      </div>
+      <p class="resource-desc">Interactive in-browser coding lessons in Python, JavaScript, SQL, and data science. Perfect for foundational coding skills.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">Python</span>
+        <span class="cat-badge" style="background:rgba(20,130,255,.12);color:#0af">JavaScript</span>
+        <span class="cat-badge" style="background:rgba(162,89,255,.12);color:#a259ff">SQL</span>
+      </div>
+      <a href="https://www.codecademy.com" target="_blank" rel="noopener noreferrer" class="resource-link">Open Codecademy →</a>
+    </div>
+
+    <div class="resource-card" data-cats="sustainability">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(255,107,53,.12)">🌱</div>
+        <div><div class="resource-name">Project Drawdown</div><div class="resource-type">Climate Solutions</div></div>
+        <span class="free-badge">FREE</span>
+      </div>
+      <p class="resource-desc">The definitive guide to 100+ climate solutions ranked by impact. Free research tools and educational materials.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(255,107,53,.12);color:#ff6b35">Climate</span>
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">Solutions</span>
+      </div>
+      <a href="https://drawdown.org" target="_blank" rel="noopener noreferrer" class="resource-link">Open Project Drawdown →</a>
+    </div>
+
+    <div class="resource-card" data-cats="code">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(162,89,255,.15)">⚡</div>
+        <div><div class="resource-name">The Odin Project</div><div class="resource-type">Full-Stack Dev</div></div>
+        <span class="free-badge">FREE</span>
+      </div>
+      <p class="resource-desc">Free, open-source full-stack web development curriculum. Build real projects, join a community, go from zero to job-ready.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(162,89,255,.12);color:#a259ff">HTML/CSS</span>
+        <span class="cat-badge" style="background:rgba(20,130,255,.12);color:#0af">React</span>
+        <span class="cat-badge" style="background:rgba(0,245,200,.1);color:#00f5c8">Node.js</span>
+      </div>
+      <a href="https://www.theodinproject.com" target="_blank" rel="noopener noreferrer" class="resource-link">Open The Odin Project →</a>
+    </div>
+
+    <div class="resource-card" data-cats="design">
+      <div class="resource-header">
+        <div class="resource-logo" style="background:rgba(255,107,53,.12)">🎨</div>
+        <div><div class="resource-name">Figma Education</div><div class="resource-type">Design & Prototyping</div></div>
+        <span class="free-badge">FREE</span>
+      </div>
+      <p class="resource-desc">Free learning resources and professional tools from Figma — UX/UI design, systems thinking, and collaborative product design.</p>
+      <div class="resource-cats">
+        <span class="cat-badge" style="background:rgba(255,107,53,.12);color:#ff6b35">UX/UI</span>
+        <span class="cat-badge" style="background:rgba(162,89,255,.12);color:#a259ff">Prototyping</span>
+      </div>
+      <a href="https://www.figma.com/education" target="_blank" rel="noopener noreferrer" class="resource-link">Open Figma Education →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap" style="max-width:900px">
+  <div class="section-tag">Your Path</div>
+  <h2 class="section-title">Learning Roadmap</h2>
+  <p class="section-desc">Go from curious beginner to future-civilization builder in four phases.</p>
+  <div class="roadmap">
+    <div class="road-item">
+      <div class="road-dot"></div>
+      <div class="road-phase">Phase 01 — Foundation</div>
+      <div class="road-title">Digital Literacy & Systems Thinking</div>
+      <p class="road-desc">Build your base. Learn how computers work, how the internet functions, and how to think in systems. Anyone can start here, regardless of background.</p>
+      <div class="road-skills"><span class="skill-chip">Basic Coding</span><span class="skill-chip">Math Fundamentals</span><span class="skill-chip">Systems Thinking</span><span class="skill-chip">Digital Tools</span></div>
+    </div>
+    <div class="road-item">
+      <div class="road-dot"></div>
+      <div class="road-phase">Phase 02 — Specialization</div>
+      <div class="road-title">Choose Your Domain</div>
+      <p class="road-desc">Pick one of the 12 civilization pillars that excites you most. Go deep — take university-level courses, build projects, connect with communities in that field.</p>
+      <div class="road-skills"><span class="skill-chip">AI/ML</span><span class="skill-chip">Clean Energy</span><span class="skill-chip">Biotech</span><span class="skill-chip">Climate</span></div>
+    </div>
+    <div class="road-item">
+      <div class="road-dot"></div>
+      <div class="road-phase">Phase 03 — Application</div>
+      <div class="road-title">Build Real Solutions</div>
+      <p class="road-desc">Stop learning passively. Start building. Create open-source projects, contribute to global challenges, and collaborate across disciplines.</p>
+      <div class="road-skills"><span class="skill-chip">Open Source</span><span class="skill-chip">Hackathons</span><span class="skill-chip">Prototyping</span><span class="skill-chip">Impact Metrics</span></div>
+    </div>
+    <div class="road-item">
+      <div class="road-dot"></div>
+      <div class="road-phase">Phase 04 — Leadership</div>
+      <div class="road-title">Lead & Multiply Impact</div>
+      <p class="road-desc">Teach what you know. Build organizations. Influence policy. Mentor others. Your greatest contribution is what you enable others to build.</p>
+      <div class="road-skills"><span class="skill-chip">Teaching</span><span class="skill-chip">Policy</span><span class="skill-chip">Fundraising</span><span class="skill-chip">Community</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-glow"></div>
+  <h2>The Future Needs<br>Builders Like You</h2>
+  <p>Every generation faces its defining challenge. Ours is building a civilization that works for everyone — safely, sustainably, and beautifully.</p>
+  <div class="hero-btns">
+    <a href="#learn" class="btn-primary">Explore Free Resources</a>
+    <a href="#pillars" class="btn-secondary">View All Pillars</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="logo">FUTURE<span>CIV</span></div>
+    <p class="footer-tagline">Building the knowledge base for a sustainable, innovative, and safe human civilization. Open for everyone.</p>
+  </div>
+  <div>
+    <h4>Pillars</h4>
+    <ul>
+      <li><a href="#pillars">Clean Energy</a></li>
+      <li><a href="#pillars">Ethical AI</a></li>
+      <li><a href="#pillars">Climate & Ecology</a></li>
+      <li><a href="#pillars">Smart Cities</a></li>
+      <li><a href="#pillars">Universal Education</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Free Learning</h4>
+    <ul>
+      <li><a href="https://www.khanacademy.org" target="_blank" rel="noopener noreferrer">Khan Academy</a></li>
+      <li><a href="https://ocw.mit.edu" target="_blank" rel="noopener noreferrer">MIT OpenCourseWare</a></li>
+      <li><a href="https://www.freecodecamp.org" target="_blank" rel="noopener noreferrer">freeCodeCamp</a></li>
+      <li><a href="https://www.coursera.org" target="_blank" rel="noopener noreferrer">Coursera (Audit)</a></li>
+      <li><a href="https://www.edx.org" target="_blank" rel="noopener noreferrer">edX</a></li>
+      <li><a href="https://www.fast.ai" target="_blank" rel="noopener noreferrer">fast.ai</a></li>
+      <li><a href="https://www.theodinproject.com" target="_blank" rel="noopener noreferrer">The Odin Project</a></li>
+      <li><a href="https://drawdown.org" target="_blank" rel="noopener noreferrer">Project Drawdown</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2026 FutureCiv — Open Knowledge For All Humanity</p>
+</div>
+
+<script>
+// STARS
+(function(){
+  const el = document.getElementById('stars');
+  for(let i=0;i<130;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=(Math.random()*2.2+0.4).toFixed(1);
+    s.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;--d:${(Math.random()*4+2).toFixed(1)}s;--dl:${(Math.random()*6).toFixed(1)}s;`;
+    el.appendChild(s);
+  }
+})();
+
+// HAMBURGER
+const hamburger=document.getElementById('hamburger');
+const navMenu=document.getElementById('navMenu');
+hamburger.addEventListener('click',()=>navMenu.classList.toggle('open'));
+navMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navMenu.classList.remove('open')));
+
+// COUNTERS — animate from current displayed value, no hidden states
+const counters=document.querySelectorAll('[data-target]');
+const cObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el=e.target;
+    const target=+el.dataset.target;
+    const suffix=el.dataset.suffix||'';
+    let cur=0;
+    const step=target/50;
+    const t=setInterval(()=>{
+      cur=Math.min(cur+step,target);
+      el.textContent=Math.round(cur)+suffix;
+      if(cur>=target) clearInterval(t);
+    },28);
+    cObs.unobserve(el);
+  });
+},{threshold:.6});
+counters.forEach(c=>cObs.observe(c));
+
+// FILTER — instant show/hide, no opacity tricks
+function filterCards(cat,btn){
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.resource-card').forEach(card=>{
+    card.style.display=(cat==='all'||card.dataset.cats.includes(cat))?'flex':'none';
+  });
+}
+
+// PILLAR CARD MOUSE GLOW
+document.querySelectorAll('.pillar-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=((e.clientX-r.left)/r.width*100).toFixed(1);
+    const y=((e.clientY-r.top)/r.height*100).toFixed(1);
+    card.style.background=`radial-gradient(circle at ${x}% ${y}%,rgba(255,255,255,.04) 0%,var(--panel) 60%)`;
+  });
+  card.addEventListener('mouseleave',()=>{ card.style.background=''; });
+});
+</script>
+</body>
+</html>
